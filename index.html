@@ -4,8 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>⭐芽宝的歌单⭐</title>
+
+    <!-- 【新增】网页 Logo（标签栏图标） -->
+    <link rel="icon" type="image/webp" href="weblogo.webp">
+    <link rel="apple-touch-icon" href="weblogo.webp">
     <!-- 预加载头图，提高下载优先级 -->
     <link rel="preload" as="image" href="头图.webp">
+
     <style>
         /* 基础设置 */
         :root {
@@ -356,6 +361,64 @@
             .group-title .letter { width: 35px; height: 35px; font-size: 16px; margin: 0 10px; }
             .link-container { flex-direction: column; gap: 10px; }
         }
+          /* 【新增】让 2.webp 这个装饰图可点击 */
+        .deco-2 {
+            pointer-events: auto;   /* 父级 .decorations 是 none，这里单独放开 */
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .deco-2:hover {
+            filter: drop-shadow(0 0 12px rgba(255, 105, 180, 0.9));
+        }
+
+        .deco-2:active {
+            transform: scale(0.92) translateY(-6px);
+        }
+
+/* 【新增】让 4.webp 装饰图可点击，并有悬停反馈 */
+        .deco-4 {
+            pointer-events: auto;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .deco-4:hover {
+            filter: drop-shadow(0 0 12px rgba(255, 105, 180, 0.9));
+        }
+
+        .deco-4:active {
+            transform: scale(0.92) translateY(-6px);
+        }
+
+        /* 【新增】底部右侧弹出的猪猪图片 */
+        .pig-popup-container {
+            position: fixed;
+            bottom: 0;
+            right: 10px;
+            z-index: 200;
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            pointer-events: none;
+        }
+
+        .pig-popup {
+            width: 120px;              /* 与 4.webp 宽度接近 */
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
+            animation: pigPop 2s ease forwards;
+        }
+
+        @keyframes pigPop {
+            0%   { transform: translateY(100%) scale(0.5); opacity: 0; }
+            15%  { transform: translateY(0) scale(1);     opacity: 1; }
+            80%  { transform: translateY(0) scale(1);     opacity: 1; }
+            100% { transform: translateY(30px) scale(0.8); opacity: 0; }
+        }
+
+
     </style>
 </head>
 <body>
@@ -363,7 +426,7 @@
     <!-- 两侧装饰图 -->
     <div class="decorations left">
         <img src="1.webp" class="deco-img deco-1" alt="01L">
-        <img src="2.webp" class="deco-img deco-2" alt="02L">
+        <img src="2.webp" class="deco-img deco-2" id="deco2" alt="02L" title="点我一下(●'◡'●)">
         <img src="3.webp" class="deco-img deco-3" alt="03L">
     </div>
     
@@ -417,7 +480,7 @@
         纯白 藏 处处D 处处傻 春不渡 春风吹 错位时空 蠢货 长安忆 春日酒 曾经的约定 吹灭小山河 吹梦到西洲 此生与你，不过相逢 春意红包 成全 匆匆那年 采薇 传说的世界 超级敏感 吵架歌 错的人 猜不透 残酷月光
         大喜 DNA 读心术 等你下课 带我离开 大鱼 当你 冬眠 大眠 倒带 东西 多远都要在一起 Don't go away 第二杯半价 东京不太热 大鱼 东流 东风志 多情种 多情岸 盗将行 打错了 第三人称 当时的我们 第一次爱的人 丹青客
         恶作剧 寂寞烟火 你曾是少年 
-        房间 翻花绳 腐草为萤 飞鸟和蝉 分手快乐 繁华唱遍 浮生未歇 反方向的钟 发如雪 粉红色的回忆 发呆 风吹麦浪
+        房间 翻花绳 腐草为萤 飞鸟和蝉 分手快乐 繁华唱遍 浮生未歇 反方向的钟 发如雪 粉红色的回忆 发呆 
         光 告白 过火 皈依搁浅 关键词 隔世信 告白文案 告白气球 故梦 干物妹小埋（中文版） 干物女WEIWEI 广寒宫 勾指起誓 光年之外 国境四方 刚好遇见你 该忘了
         画 红装 花海 红豆 黑猫 坏女孩 海芋恋 海棠 花 会呼吸的痛 红叶寺 红尘客栈 化身孤岛的鲸 画心 忽然之间 后来 红昭愿 环游星空 海海海 花的嫁纱 红颜旧 好想你 好想爱这个世界啊 红玫瑰 呼吸决定 红色高跟鞋 花枝春野 何日重到苏澜桥 还是你的笑容最可爱 红梅白雪知 后继者 黄昏晓 航向你的海岛 何必诗债换酒钱
         茧 江山雪 渐冷 酒醉的蝴蝶 借过 九万字 惊鸿一面 九张机 锦鲤抄 君临天下 寄明月 见爱响铃 就这样吗 今夜，果实成熟了
@@ -511,7 +574,8 @@
                     const copyBtn = document.createElement('button');
                     copyBtn.className = 'copy-btn';
                     copyBtn.textContent = '复制';
-                    copyBtn.onclick = () => copyToClipboard(song);
+                    // 【修改】复制时在歌名前加上 "点歌 "（含一个空格）
+                    copyBtn.onclick = () => copyToClipboard('点歌 ' + song);
 
                     itemDiv.appendChild(nameSpan);
                     itemDiv.appendChild(copyBtn);
@@ -561,12 +625,51 @@
             }, 2000);
         }
 
+        // 【新增】随机猪猪弹窗
+        const pigImages = ['pig1.webp', 'pig2.webp', 'pig3.webp'];
+        let pigContainer = null;
+
+        function showPigPopup() {
+            if (!pigContainer) {
+                pigContainer = document.createElement('div');
+                pigContainer.className = 'pig-popup-container';
+                document.body.appendChild(pigContainer);
+            }
+
+            const img = document.createElement('img');
+            img.src = pigImages[Math.floor(Math.random() * pigImages.length)];
+            img.className = 'pig-popup';
+            img.alt = 'pig';
+            pigContainer.appendChild(img);
+
+            // 2 秒后移除（与动画时长一致）
+            setTimeout(() => {
+                img.remove();
+            }, 2000);
+        }
+
+
         // 初始化
         // 【优化】不再使用 window.onload，直接执行，不等待图片加载
         (function init() {
             const groupedSongs = processSongs(rawData);
             renderSongs(groupedSongs);
             
+            // 【新增】点击 2.webp 装饰图复制应援文本
+            const deco2 = document.getElementById('deco2');
+            if (deco2) {
+                deco2.addEventListener('click', () => {
+                    copyToClipboard('\\芽宝/\\芽宝/\\芽宝/\\芽宝/\\芽宝/');
+                });
+            }
+
+            // 【新增】点击 4.webp 装饰图，在底部右侧弹出随机猪猪图片
+            const deco4 = document.querySelector('.deco-4');
+            if (deco4) {
+                deco4.addEventListener('click', showPigPopup);
+            }
+
+
             // 滚动监听
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
