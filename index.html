@@ -184,6 +184,22 @@
             text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
         }
 
+        /* 【新增】“新歌上架”分组标题的特殊样式 */
+        .group-title.new-group .letter {
+            background: linear-gradient(135deg, #FF8FAB 0%, #FF4D8D 100%);
+            animation: newPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes newPulse {
+            0%, 100% { box-shadow: 0 4px 10px rgba(255, 105, 180, 0.5); }
+            50%      { box-shadow: 0 4px 22px rgba(255, 77, 141, 0.9); }
+        }
+
+        /* 【新增】新歌卡片淡淡的渐变背景，便于区分 */
+        .song-item.new-song-item {
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFF0F5 100%);
+        }
+
         /* 单首歌曲卡片 */
         .song-item {
             background: white;
@@ -253,6 +269,8 @@
             box-shadow: 0 4px 15px rgba(255, 182, 193, 0.5);
             z-index: 100;
             backdrop-filter: blur(5px);
+            max-height: 90vh;
+            overflow-y: auto;
         }
 
         .alphabet-nav a {
@@ -267,6 +285,7 @@
             font-size: 12px;
             font-weight: bold;
             transition: all 0.2s;
+            flex-shrink: 0;
         }
 
         .alphabet-nav a:hover, .alphabet-nav a.active {
@@ -473,13 +492,23 @@
     <div class="toast" id="toast">复制成功啦(●'◡'●)~</div>
 
     <script>
+        /* ==================================================================
+           【新歌上架】分组数据
+           —— 在这里单独填写，用空格或换行分隔即可
+           —— 允许与下方 A~Z、# 分组中的歌曲重复
+           —— 下面的三首是示例，填你自己的歌时直接替换掉就好
+           ================================================================== */
+        const newSongsRaw = `
+            寂寞烟火 你曾是少年 共揽人间色 夜车 想把我唱给你听 假装快乐 生死相随 万神纪 九九八十一 椿 鱼仔 时光书 桃花笑 夏夜最后的烟火 褪色 夏日恋恋冰 青城烟雨 刻在我心底的名字 花亦山 梦哑 照片 去有风的地方 归潮 重生后我再爱你一次 听帘卷西风 
+        `;
+
         // 原始歌单文本数据
         const rawData = `
         爱丫爱丫 爱的供养 爱如潮水 爱的魔法 爱人呢 爱的华尔兹 爱情闯进门 爱的双重魔力 阿楚姑娘 阿拉斯加海湾 安娜的橱窗 黯然销魂 暗涌 爱你 爱•存在 爱上你 熬夜上瘾
         不老梦 玻璃糖 半壶纱 不负人间 别找我麻烦 不知所措 不该 不怕 被驯服的象 不谓侠 白骨哀 白石溪 百年身 不完美女孩 不要说话 不朽之罪 不过问 百万个吻 不够成熟 笨的可以
         纯白 藏 处处D 处处傻 春不渡 春风吹 错位时空 蠢货 长安忆 春日酒 曾经的约定 吹灭小山河 吹梦到西洲 此生与你，不过相逢 春意红包 成全 匆匆那年 采薇 传说的世界 超级敏感 吵架歌 错的人 猜不透 残酷月光
         大喜 DNA 读心术 等你下课 带我离开 大鱼 当你 冬眠 大眠 倒带 东西 多远都要在一起 Don't go away 第二杯半价 东京不太热 大鱼 东流 东风志 多情种 多情岸 盗将行 打错了 第三人称 当时的我们 第一次爱的人 丹青客
-        恶作剧 寂寞烟火 你曾是少年 
+        恶作剧 寂寞烟火 你曾是少年 共揽人间色 夜车 想把我唱给你听 假装快乐 生死相随 青城烟雨 刻在我心底的名字 花亦山
         房间 翻花绳 腐草为萤 飞鸟和蝉 分手快乐 繁华唱遍 浮生未歇 反方向的钟 发如雪 粉红色的回忆 发呆 
         光 告白 过火 皈依搁浅 关键词 隔世信 告白文案 告白气球 故梦 干物妹小埋（中文版） 干物女WEIWEI 广寒宫 勾指起誓 光年之外 国境四方 刚好遇见你 该忘了
         画 红装 花海 红豆 黑猫 坏女孩 海芋恋 海棠 花 会呼吸的痛 红叶寺 红尘客栈 化身孤岛的鲸 画心 忽然之间 后来 红昭愿 环游星空 海海海 花的嫁纱 红颜旧 好想你 好想爱这个世界啊 红玫瑰 呼吸决定 红色高跟鞋 花枝春野 何日重到苏澜桥 还是你的笑容最可爱 红梅白雪知 后继者 黄昏晓 航向你的海岛 何必诗债换酒钱
@@ -488,7 +517,7 @@
         笼 绿色 兰亭序 恋爱画板 恋爱告急 恋爱裁判 琉璃月 恋爱练习题 旅行的意义 淋雨一直走 恋爱困难少女 临水照花 轮回之境 旅客 恋爱吧魔法少女 浪漫爱 落霞云归 路过人间 Letting go
         芒种 迷人的危险 梦回还 明月天涯 迷迭香 眉间雪 满月已霜 漫步在岁月洪流 满天星辰不及你 明天，你好 美人鱼 梦里花 慢冷
         暖暖 难却 那么骄傲 那年 你曾是少年 你并不懂我 你不是真正的快乐 你一定要幸福 年轮 牛奶香槟 拿走了什么 女儿情 那女孩对我说 那些花儿 你给我听好 你有没有见过他 你就不要想起我 那些你很冒险的梦 你不能爱我 你眸中有一个宇宙 你的眼睛像星星 你在不在 霓虹甜心 你的微笑
-        欧若拉 不枉 万神纪 九九八十一 椿 鱼仔 时光书 
+        欧若拉 不枉 万神纪 九九八十一 椿 鱼仔 时光书 桃花笑 夏夜最后的烟火 褪色 夏日恋恋冰 梦哑 照片 去有风的地方 归潮 重生后我再爱你一次 听帘卷西风 
         破茧 泡沫 泼墨漓江 漂洋过海来看你 陪你看星星 平安奇妙物语
         青柠 起风了 亲爱的那并不是爱情 牵丝戏 情歌 去追一只鹿 青花瓷 奇妙能力歌 千梦 七秒钟的记忆 前男友的一百种死法 青灯 青城山下白素贞 芊芊 千古 青白 青蛇 千里邀月 青鸟衔风 恰雪来故 恰似你的温柔 千年之恋
         如果的事 如果当时 如见青山 人间不值得 人质 如果有来生 如果你也听说 日不落 热爱105°C的你 RingRingRing 任由爱 让风告诉你 如愿 人间
@@ -540,6 +569,53 @@
             return grouped;
         }
 
+        // 【新增】把一段文本切成歌曲数组（保持填写顺序，仅组内去重）
+        function parseSongList(text) {
+            return [...new Set(text.split(/[\s\n]+/).filter(s => s.trim() !== ''))];
+        }
+
+        // 【新增】创建一个歌曲卡片
+        function createSongItem(song, isNew) {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'song-item' + (isNew ? ' new-song-item' : '');
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'song-name';
+            nameSpan.textContent = song;
+            nameSpan.title = song;
+
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'copy-btn';
+            copyBtn.textContent = '复制';
+            // 复制时在歌名前加上 "点歌 "（含一个空格）
+            copyBtn.onclick = () => copyToClipboard('点歌 ' + song);
+
+            itemDiv.appendChild(nameSpan);
+            itemDiv.appendChild(copyBtn);
+            return itemDiv;
+        }
+
+        // 【新增】统一渲染一个分组（标题 + 右侧导航项 + 歌曲卡片）
+        //   key      : 分组的唯一标识（NEW / A~Z / NUM）
+        //   navText  : 圆形徽章 & 右侧导航显示的文字
+        //   navTitle : 导航项 title 提示
+        function appendGroup(container, navContainer, key, navText, navTitle, songs, isNew) {
+            const groupTitle = document.createElement('div');
+            groupTitle.className = 'group-title' + (isNew ? ' new-group' : '');
+            groupTitle.id = `group-${key}`;
+            groupTitle.innerHTML = `<span class="letter">${navText}</span>`;
+            container.appendChild(groupTitle);
+
+            const navLink = document.createElement('a');
+            navLink.href = `#group-${key}`;
+            navLink.textContent = navText;
+            navLink.title = navTitle;
+            navLink.dataset.letter = key;
+            navContainer.appendChild(navLink);
+
+            songs.forEach(song => container.appendChild(createSongItem(song, isNew)));
+        }
+
         // 渲染歌单和导航栏
         function renderSongs(groupedData) {
             const container = document.getElementById('songList');
@@ -547,41 +623,25 @@
             container.innerHTML = '';
             navContainer.innerHTML = '';
 
-            const sortedLetters = Object.keys(groupedData).sort();
+            // ① 最前面：新歌上架（独立数据，允许与后面重复）
+            const newSongs = parseSongList(newSongsRaw);
+            if (newSongs.length > 0) {
+                appendGroup(container, navContainer, 'NEW', '新', '跳转到 新歌上架', newSongs, true);
+            }
 
-            sortedLetters.forEach(letter => {
-                const groupTitle = document.createElement('div');
-                groupTitle.className = 'group-title';
-                groupTitle.id = `group-${letter}`;
-                groupTitle.innerHTML = `<span class="letter">${letter}</span>`;
-                container.appendChild(groupTitle);
+            // ② 中间：A ~ Z（把 # 单独拎出来）
+            const allLetters = Object.keys(groupedData);
+            const letterKeys = allLetters.filter(l => l !== '#').sort();
+            const hasSharp = allLetters.includes('#');
 
-                const navLink = document.createElement('a');
-                navLink.href = `#group-${letter}`;
-                navLink.textContent = letter;
-                navLink.title = `跳转到 ${letter}`;
-                navContainer.appendChild(navLink);
-
-                groupedData[letter].forEach(song => {
-                    const itemDiv = document.createElement('div');
-                    itemDiv.className = 'song-item';
-
-                    const nameSpan = document.createElement('span');
-                    nameSpan.className = 'song-name';
-                    nameSpan.textContent = song;
-                    nameSpan.title = song;
-
-                    const copyBtn = document.createElement('button');
-                    copyBtn.className = 'copy-btn';
-                    copyBtn.textContent = '复制';
-                    // 【修改】复制时在歌名前加上 "点歌 "（含一个空格）
-                    copyBtn.onclick = () => copyToClipboard('点歌 ' + song);
-
-                    itemDiv.appendChild(nameSpan);
-                    itemDiv.appendChild(copyBtn);
-                    container.appendChild(itemDiv);
-                });
+            letterKeys.forEach(letter => {
+                appendGroup(container, navContainer, letter, letter, `跳转到 ${letter}`, groupedData[letter], false);
             });
+
+            // ③ 最后：# 组（数字/符号开头）
+            if (hasSharp) {
+                appendGroup(container, navContainer, 'NUM', '#', '跳转到 #', groupedData['#'], false);
+            }
         }
 
         // 复制到剪贴板
@@ -625,7 +685,7 @@
             }, 2000);
         }
 
-        // 【新增】随机猪猪弹窗
+        // 随机猪猪弹窗
         const pigImages = ['pig1.webp', 'pig2.webp', 'pig3.webp'];
         let pigContainer = null;
 
@@ -650,12 +710,11 @@
 
 
         // 初始化
-        // 【优化】不再使用 window.onload，直接执行，不等待图片加载
         (function init() {
             const groupedSongs = processSongs(rawData);
             renderSongs(groupedSongs);
             
-            // 【新增】点击 2.webp 装饰图复制应援文本
+            // 点击 2.webp 装饰图复制应援文本
             const deco2 = document.getElementById('deco2');
             if (deco2) {
                 deco2.addEventListener('click', () => {
@@ -663,7 +722,7 @@
                 });
             }
 
-            // 【新增】点击 4.webp 装饰图，在底部右侧弹出随机猪猪图片
+            // 点击 4.webp 装饰图，在底部右侧弹出随机猪猪图片
             const deco4 = document.querySelector('.deco-4');
             if (deco4) {
                 deco4.addEventListener('click', showPigPopup);
@@ -678,7 +737,8 @@
                         const letter = id.replace('group-', '');
                         document.querySelectorAll('.alphabet-nav a').forEach(a => {
                             a.classList.remove('active');
-                            if(a.textContent === letter) a.classList.add('active');
+                            // 【修改】用 data-letter 匹配，兼容“新歌上架(NEW)”和“#(NUM)”分组
+                            if (a.dataset.letter === letter) a.classList.add('active');
                         });
                     }
                 });
