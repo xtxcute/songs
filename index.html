@@ -9,7 +9,7 @@
     <link rel="icon" type="image/webp" href="weblogo.webp">
     <link rel="apple-touch-icon" href="weblogo.webp">
     <!-- 预加载头图，提高下载优先级 -->
-    <link rel="preload" as="image" href="头图.webp">
+    <link rel="preload" as="image" href="mainpic.webp">
 
     <style>
         /* 基础设置 */
@@ -254,6 +254,46 @@
             transform: scale(0.95);
         }
 
+        /* ============================================================
+           【新增】每首歌的复制次数徽章
+           ============================================================ */
+        .copy-count {
+            font-size: 11px;
+            font-weight: bold;
+            line-height: 1.4;
+            color: var(--theme-deep-pink);
+            background: var(--theme-light-pink);
+            border-radius: 10px;
+            padding: 2px 7px;
+            margin-right: 6px;
+            flex-shrink: 0;
+            white-space: nowrap;
+            user-select: none;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        /* 次数为 0 时不占位，保持卡片清爽 */
+        .copy-count.is-zero {
+            display: none;
+        }
+
+        /* 被点得比较多的歌，徽章会变成渐变高亮 */
+        .copy-count.hot {
+            background: linear-gradient(135deg, #FF8FAB 0%, #FF4D8D 100%);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(255, 77, 141, 0.4);
+        }
+
+        .copy-count.pop {
+            animation: countPop 0.35s ease;
+        }
+
+        @keyframes countPop {
+            0%   { transform: scale(1); }
+            45%  { transform: scale(1.45); }
+            100% { transform: scale(1); }
+        }
+
         /* 右侧悬浮字母导航 */
         .alphabet-nav {
             position: fixed;
@@ -262,9 +302,9 @@
             transform: translateY(-50%);
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
             background: rgba(255, 255, 255, 0.85);
-            padding: 12px 6px;
+            padding: 10px 5px;
             border-radius: 20px;
             box-shadow: 0 4px 15px rgba(255, 182, 193, 0.5);
             z-index: 100;
@@ -277,12 +317,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 24px;
-            height: 24px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
             color: var(--text-color);
             text-decoration: none;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: bold;
             transition: all 0.2s;
             flex-shrink: 0;
@@ -499,7 +539,7 @@
            —— 下面的三首是示例，填你自己的歌时直接替换掉就好
            ================================================================== */
         const newSongsRaw = `
-            寂寞烟火 你曾是少年 共揽人间色 夜车 想把我唱给你听 假装快乐 生死相随 万神纪 九九八十一 椿 鱼仔 时光书 桃花笑 夏夜最后的烟火 褪色 夏日恋恋冰 青城烟雨 刻在我心底的名字 花亦山 梦哑 照片 去有风的地方 归潮 重生后我再爱你一次 听帘卷西风 
+            读心术 赐我茉莉 别叫醒 甲乙丙丁 寂寞烟火 梦回花事了 你曾是少年 共揽人间色 夜车 想把我唱给你听 假装快乐 生死相随 椿 鱼仔 时光书 桃花笑 夏夜最后的烟火 褪色 夏日恋恋冰 青城烟雨 刻在我心底的名字 花亦山 梦哑 照片 去有风的地方 归潮 重生后我再爱你一次 听帘卷西风
         `;
 
         // 原始歌单文本数据
@@ -508,17 +548,17 @@
         不老梦 玻璃糖 半壶纱 不负人间 别找我麻烦 不知所措 不该 不怕 被驯服的象 不谓侠 白骨哀 白石溪 百年身 不完美女孩 不要说话 不朽之罪 不过问 百万个吻 不够成熟 笨的可以
         纯白 藏 处处D 处处傻 春不渡 春风吹 错位时空 蠢货 长安忆 春日酒 曾经的约定 吹灭小山河 吹梦到西洲 此生与你，不过相逢 春意红包 成全 匆匆那年 采薇 传说的世界 超级敏感 吵架歌 错的人 猜不透 残酷月光
         大喜 DNA 读心术 等你下课 带我离开 大鱼 当你 冬眠 大眠 倒带 东西 多远都要在一起 Don't go away 第二杯半价 东京不太热 大鱼 东流 东风志 多情种 多情岸 盗将行 打错了 第三人称 当时的我们 第一次爱的人 丹青客
-        恶作剧 寂寞烟火 你曾是少年 共揽人间色 夜车 想把我唱给你听 假装快乐 生死相随 青城烟雨 刻在我心底的名字 花亦山
-        房间 翻花绳 腐草为萤 飞鸟和蝉 分手快乐 繁华唱遍 浮生未歇 反方向的钟 发如雪 粉红色的回忆 发呆 
+        恶作剧 寂寞烟火 你曾是少年 共揽人间色 夜车 想把我唱给你听 假装快乐 生死相随 青城烟雨 刻在我心底的名字 花亦山 梦回花事了 
+        房间 翻花绳 腐草为萤 飞鸟和蝉 分手快乐 繁华唱遍 浮生未歇 反方向的钟 发如雪 粉红色的回忆 发呆 赐我茉莉 甲乙丙丁 读心术 
         光 告白 过火 皈依搁浅 关键词 隔世信 告白文案 告白气球 故梦 干物妹小埋（中文版） 干物女WEIWEI 广寒宫 勾指起誓 光年之外 国境四方 刚好遇见你 该忘了
         画 红装 花海 红豆 黑猫 坏女孩 海芋恋 海棠 花 会呼吸的痛 红叶寺 红尘客栈 化身孤岛的鲸 画心 忽然之间 后来 红昭愿 环游星空 海海海 花的嫁纱 红颜旧 好想你 好想爱这个世界啊 红玫瑰 呼吸决定 红色高跟鞋 花枝春野 何日重到苏澜桥 还是你的笑容最可爱 红梅白雪知 后继者 黄昏晓 航向你的海岛 何必诗债换酒钱
         茧 江山雪 渐冷 酒醉的蝴蝶 借过 九万字 惊鸿一面 九张机 锦鲤抄 君临天下 寄明月 见爱响铃 就这样吗 今夜，果实成熟了
-        可惜不是你 可惜没如果 空空如也 快乐崇拜 空山新雨后 卡路里 客官不可以 开始懂了
+        可惜不是你 可惜没如果 空空如也 快乐崇拜 空山新雨后 卡路里 客官不可以 开始懂了 别叫醒
         笼 绿色 兰亭序 恋爱画板 恋爱告急 恋爱裁判 琉璃月 恋爱练习题 旅行的意义 淋雨一直走 恋爱困难少女 临水照花 轮回之境 旅客 恋爱吧魔法少女 浪漫爱 落霞云归 路过人间 Letting go
         芒种 迷人的危险 梦回还 明月天涯 迷迭香 眉间雪 满月已霜 漫步在岁月洪流 满天星辰不及你 明天，你好 美人鱼 梦里花 慢冷
         暖暖 难却 那么骄傲 那年 你曾是少年 你并不懂我 你不是真正的快乐 你一定要幸福 年轮 牛奶香槟 拿走了什么 女儿情 那女孩对我说 那些花儿 你给我听好 你有没有见过他 你就不要想起我 那些你很冒险的梦 你不能爱我 你眸中有一个宇宙 你的眼睛像星星 你在不在 霓虹甜心 你的微笑
         欧若拉 不枉 万神纪 九九八十一 椿 鱼仔 时光书 桃花笑 夏夜最后的烟火 褪色 夏日恋恋冰 梦哑 照片 去有风的地方 归潮 重生后我再爱你一次 听帘卷西风 
-        破茧 泡沫 泼墨漓江 漂洋过海来看你 陪你看星星 平安奇妙物语
+        破茧 泡沫 泼墨漓江 漂洋过海来看你 陪你看星星 平安奇妙物语 简单爱
         青柠 起风了 亲爱的那并不是爱情 牵丝戏 情歌 去追一只鹿 青花瓷 奇妙能力歌 千梦 七秒钟的记忆 前男友的一百种死法 青灯 青城山下白素贞 芊芊 千古 青白 青蛇 千里邀月 青鸟衔风 恰雪来故 恰似你的温柔 千年之恋
         如果的事 如果当时 如见青山 人间不值得 人质 如果有来生 如果你也听说 日不落 热爱105°C的你 RingRingRing 任由爱 让风告诉你 如愿 人间
         溯 素颜 水星记 三行情诗 山有木兮 神的随波逐流 四季予你 苏公堤 霜雪千年 食色 参商 三苦生 是风动 岁月神偷 沈园外 身骑白马 苏州河 说客 山外小楼夜听雨 私奔到月球 石楠小札 说散就散 世界美好与你环环相扣 山鬼 三寸天堂 善变 岁月成碑 时间煮雨 世末歌者 说客 撒野 说爱你 世界上的另一个我 少女作妖日记 双抛桥 司花令 世界这么大还是遇见你 山止川行 杀破狼 Superstar 失落沙洲
@@ -528,6 +568,72 @@
         雨爱 遇到 云与海 遇萤 烟雨行舟 夜宴风波 予君书 遇梦记 杨花落尽子规啼 雨爱 疑心病 夜车 影子 永不失联的爱 隐形的翅膀 勇气 云烟成雨 演员 一笑倾城 原谅 易燃易爆炸 鱼(陈绮贞) 月牙湾 樱花草 樱花树 有点甜 123我爱你 因为爱情 一个像夏天一个像秋天 鱼玄机 一首想不通的古风 一身诗意千寻瀑 遗失的美好 一直很安静 有何不可 有美人兮 一眼万年 野子 夜航星 一样爱着你 一人留 月光润色女孩 页脚情书 雨樱花
         走马 追光者 知否知否 最好的我们 只对你有感觉 最后一页 左手 左边 走在冷风中 最初的梦想 最熟悉的陌生人 择日疯 造梦者 昨日青空 致你 36.5°C 9420 痒 学猫叫 扇子舞 百变奶精 小野猫 九九八十一 孽海记 赤伶 苏幕遮 我会自己上厕所 百万个吻 帮主夫人 spade
         `;
+
+        /* ==================================================================
+           【新增】复制次数统计（localStorage 持久化）
+           —— 以「歌名」为 key，同一首歌出现在不同分组也共享同一个计数
+           ================================================================== */
+        const COUNT_STORAGE_KEY = 'yabao_copy_counts_v1';
+
+        let copyCounts = (function loadCounts() {
+            try {
+                const data = JSON.parse(localStorage.getItem(COUNT_STORAGE_KEY));
+                return (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+            } catch (e) {
+                return {};
+            }
+        })();
+
+        function saveCounts() {
+            try {
+                localStorage.setItem(COUNT_STORAGE_KEY, JSON.stringify(copyCounts));
+            } catch (e) {
+                // 隐私模式 / 存储已满时静默失败，不影响正常使用
+            }
+        }
+
+        function getCount(song) {
+            return Number(copyCounts[song]) || 0;
+        }
+
+        function increaseCount(song) {
+            copyCounts[song] = getCount(song) + 1;
+            saveCounts();
+            return copyCounts[song];
+        }
+
+        /* 把一条徽章按当前计数刷新一次
+           animate = true 时播放一次放大动画 */
+        function renderBadge(el, animate) {
+            const song = el.dataset.song;
+            const n = getCount(song);
+
+            if (n > 0) {
+                el.textContent = '×' + (n > 999 ? '999+' : n);
+                el.classList.remove('is-zero');
+                el.title = `这首歌被复制点歌 ${n} 次`;
+            } else {
+                el.textContent = '';
+                el.classList.add('is-zero');
+                el.removeAttribute('title');
+            }
+
+            // 点得比较多的歌给个高亮（阈值可自行调整）
+            el.classList.toggle('hot', n >= 5);
+
+            if (animate) {
+                el.classList.remove('pop');
+                void el.offsetWidth;   // 强制重排，让动画可以重复播放
+                el.classList.add('pop');
+            }
+        }
+
+        /* 刷新页面上所有「这首歌」的徽章（新歌分组与 A~Z 分组可能同时存在） */
+        function refreshBadges(song, animate) {
+            document.querySelectorAll('.copy-count').forEach(el => {
+                if (el.dataset.song === song) renderBadge(el, animate);
+            });
+        }
 
         // 获取中文字符串拼音首字母
         function getFirstLetter(str) {
@@ -584,13 +690,24 @@
             nameSpan.textContent = song;
             nameSpan.title = song;
 
+            // 【新增】复制次数徽章
+            const countBadge = document.createElement('span');
+            countBadge.className = 'copy-count';
+            countBadge.dataset.song = song;
+            renderBadge(countBadge, false);
+
             const copyBtn = document.createElement('button');
             copyBtn.className = 'copy-btn';
             copyBtn.textContent = '复制';
-            // 复制时在歌名前加上 "点歌 "（含一个空格）
-            copyBtn.onclick = () => copyToClipboard('点歌 ' + song);
+            // 复制时在歌名前加上 "点歌 "（含一个空格），并累加这首歌的复制次数
+            copyBtn.onclick = () => {
+                copyToClipboard('点歌 ' + song);
+                increaseCount(song);
+                refreshBadges(song, true);
+            };
 
             itemDiv.appendChild(nameSpan);
+            itemDiv.appendChild(countBadge);
             itemDiv.appendChild(copyBtn);
             return itemDiv;
         }
